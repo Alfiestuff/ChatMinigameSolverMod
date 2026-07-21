@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.chatminigamesolver.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ChatComponentAccessor",
+		"ChatComponentMessageMixin",
+		"ChatScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

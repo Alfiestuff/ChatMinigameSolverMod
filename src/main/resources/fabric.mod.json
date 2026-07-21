@@ -1,25 +1,25 @@
 {
 	"schemaVersion": 1,
-	"id": "puzzleassist",
+	"id": "chatminigamesolver",
 	"version": "${version}",
-	"name": "PuzzleAssist",
+	"name": "ChatMinigameSolver",
 	"description": "Click a chat message to copy the clicked word into your chat input box, and optionally get an assist when chat minigames post timed-word, math, unscramble, or reverse-word challenges.",
 	"authors": [
-		"PuzzleAssist"
+		"ChatMinigameSolver"
 	],
 	"license": "CC0-1.0",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"com.puzzleassist.client.Mod"
+			"com.chatminigamesolver.client.Mod"
 		],
 		"modmenu": [
-			"com.puzzleassist.client.config.ConfigScreen"
+			"com.chatminigamesolver.client.config.ConfigScreen"
 		]
 	},
 	"mixins": [
 		{
-			"config": "puzzleassist.client.mixins.json",
+			"config": "chatminigamesolver.client.mixins.json",
 			"environment": "client"
 		}
 	],

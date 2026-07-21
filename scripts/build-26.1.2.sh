@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds PuzzleAssist for Minecraft 26.1.2 (uses versions/26.1/java for the API differences).
+# Builds ChatMinigameSolver for Minecraft 26.1.2 (uses versions/26.1/java for the API differences).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./gradlew build --console=plain \

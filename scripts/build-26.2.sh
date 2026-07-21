@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds PuzzleAssist for Minecraft 26.2 (the default target - see gradle.properties).
+# Builds ChatMinigameSolver for Minecraft 26.2 (the default target - see gradle.properties).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./gradlew build --console=plain \

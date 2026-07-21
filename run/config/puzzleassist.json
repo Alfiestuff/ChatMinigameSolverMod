@@ -1,8 +1,0 @@
-{
-  "autoDetectEnabled": true,
-  "secureServerMessagesOnly": true,
-  "detectTimedWord": true,
-  "detectMath": true,
-  "detectUnscramble": true,
-  "detectReverse": true
-}
