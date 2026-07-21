@@ -27,6 +27,8 @@ public class Config {
 
 	public boolean autoFillChatInput = true;
 
+	public boolean autoSendChatInput = false;
+
 	public boolean safeModeEnabled = false;
 
 	public static Config get() {

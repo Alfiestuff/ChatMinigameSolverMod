@@ -26,7 +26,7 @@ public class ConfigScreen implements ModMenuApi {
 					.setDefaultValue(true)
 					.setTooltip(Component.literal(
 						"Watches chat for timed-word, math, unscramble, and reverse challenges and shows the "
-							+ "answer as a local chat line. It never presses Enter for you."
+							+ "answer as a local chat line."
 					))
 					.setSaveConsumer(value -> config.autoDetectEnabled = value)
 					.build()
@@ -37,9 +37,21 @@ public class ConfigScreen implements ModMenuApi {
 					.setDefaultValue(true)
 					.setTooltip(Component.literal(
 						"Also types the solved answer into the chat input box, ready to send. You still have "
-							+ "to press Enter yourself."
+							+ "to press Enter yourself, unless \"Auto-send answer\" below is also enabled."
 					))
 					.setSaveConsumer(value -> config.autoFillChatInput = value)
+					.build()
+			);
+
+			general.addEntry(
+				entry.startBooleanToggle(Component.literal("Auto-send answer (presses Enter for you)"), config.autoSendChatInput)
+					.setDefaultValue(false)
+					.setTooltip(Component.literal(
+						"Sends the solved answer to chat automatically instead of waiting for you to press "
+							+ "Enter. Some servers treat automated chat input as a bannable macro/bot offense, "
+							+ "so only enable this where that's allowed."
+					))
+					.setSaveConsumer(value -> config.autoSendChatInput = value)
 					.build()
 			);
 

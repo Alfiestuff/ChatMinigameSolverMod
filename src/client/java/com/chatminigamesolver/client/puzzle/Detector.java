@@ -81,6 +81,12 @@ public final class Detector {
 
 	private static void fillChatInput(String answer) {
 		Minecraft minecraft = Minecraft.getInstance();
+
+		if (Config.get().autoSendChatInput) {
+			Chat.sendChat(minecraft, answer);
+			return;
+		}
+
 		Screen current = Chat.getScreen(minecraft);
 		if (current == null || current instanceof ChatScreen) {
 			Chat.setScreen(minecraft, new ChatScreen(answer, false));

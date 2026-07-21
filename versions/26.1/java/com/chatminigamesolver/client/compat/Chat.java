@@ -23,4 +23,10 @@ public final class Chat {
 	public static void setScreen(Minecraft minecraft, Screen screen) {
 		minecraft.setScreen(screen);
 	}
+
+	public static void sendChat(Minecraft minecraft, String message) {
+		if (minecraft.getConnection() != null) {
+			minecraft.getConnection().sendChat(message);
+		}
+	}
 }
