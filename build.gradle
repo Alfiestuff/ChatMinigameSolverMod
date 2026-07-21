@@ -1,0 +1,90 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// Minecraft 26.1.x and 26.2 differ in a couple of GUI access points (see
+// versions/26.1 vs versions/26.2 ChatAccess.java); everything else is shared.
+// Switch targets with e.g. `./gradlew build -Pminecraft_version=26.1.2
+// -Pfabric_api_version=0.155.2+26.1.2 -Pcloth_config_version=26.1.154
+// -Pmodmenu_version=18.0.0`, or use the scripts/build-*.sh wrappers.
+def mcVersionFolder = project.minecraft_version.startsWith('26.1') ? '26.1' : '26.2'
+def minecraftDependencyRange = "~${mcVersionFolder}"
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+repositories {
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	maven {
+		name = 'ShedanielMaven'
+		url = 'https://maven.shedaniel.me/'
+	}
+	maven {
+		name = 'TerraformersMC'
+		url = 'https://maven.terraformersmc.com/releases/'
+	}
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"puzzleassist" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+sourceSets {
+	client {
+		java {
+			srcDir "versions/${mcVersionFolder}/java"
+		}
+	}
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Config screen (real runtime dependency: we build the settings screen with it).
+	implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+
+	// Mod Menu integration is optional at runtime; only needed to compile against its API.
+	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+}
+
+processResources {
+	def modVersion = project.version
+	inputs.property "version", modVersion
+	inputs.property "minecraft_dependency", minecraftDependencyRange
+
+	filesMatching("fabric.mod.json") {
+		expand "version": modVersion, "minecraft_dependency": minecraftDependencyRange
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}

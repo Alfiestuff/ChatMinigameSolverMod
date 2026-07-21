@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "puzzleassist",
+	"version": "1.0.0+mc26.1.2",
+	"name": "PuzzleAssist",
+	"description": "Click a chat message to copy the clicked word into your chat input box, and optionally get an assist when chat minigames post timed-word, math, unscramble, or reverse-word challenges.",
+	"authors": [
+		"PuzzleAssist"
+	],
+	"license": "CC0-1.0",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.puzzleassist.client.Mod"
+		],
+		"modmenu": [
+			"com.puzzleassist.client.config.ConfigScreen"
+		]
+	},
+	"mixins": [
+		{
+			"config": "puzzleassist.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*",
+		"cloth-config": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
