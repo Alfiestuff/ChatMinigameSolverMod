@@ -29,7 +29,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"puzzleassist" {
+		"chatminigamesolver" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}

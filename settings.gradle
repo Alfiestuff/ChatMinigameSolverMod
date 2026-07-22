@@ -9,4 +9,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'puzzleassist'
+rootProject.name = 'chatminigamesolver'
