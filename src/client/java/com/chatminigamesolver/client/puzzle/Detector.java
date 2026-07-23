@@ -64,12 +64,12 @@ public final class Detector {
 					.append(Component.literal(answer).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
 			);
 
-			if (config.autoFillChatInput) {
+			if (config.chatAction != Config.ChatAction.SHOW_ONLY) {
 				if (config.safeModeEnabled) {
 					String finalAnswer = answer;
-					Delay.runAfter(safeModeDelayMillis(), () -> fillChatInput(finalAnswer));
+					Delay.runAfter(safeModeDelayMillis(), () -> applyChatAction(finalAnswer));
 				} else {
-					fillChatInput(answer);
+					applyChatAction(answer);
 				}
 			}
 		}
@@ -79,10 +79,10 @@ public final class Detector {
 		return ThreadLocalRandom.current().nextLong(1000, 2001);
 	}
 
-	private static void fillChatInput(String answer) {
+	private static void applyChatAction(String answer) {
 		Minecraft minecraft = Minecraft.getInstance();
 
-		if (Config.get().autoSendChatInput) {
+		if (Config.get().chatAction == Config.ChatAction.AUTO_SEND) {
 			Chat.sendChat(minecraft, answer);
 			return;
 		}

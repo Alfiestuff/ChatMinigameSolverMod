@@ -25,9 +25,13 @@ public class Config {
 	public boolean detectUnscramble = true;
 	public boolean detectReverse = true;
 
-	public boolean autoFillChatInput = true;
+	public enum ChatAction {
+		SHOW_ONLY,
+		TYPE_INTO_BOX,
+		AUTO_SEND
+	}
 
-	public boolean autoSendChatInput = false;
+	public ChatAction chatAction = ChatAction.TYPE_INTO_BOX;
 
 	public boolean safeModeEnabled = false;
 

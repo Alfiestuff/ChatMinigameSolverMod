@@ -2,6 +2,8 @@ package com.chatminigamesolver.client.config;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
+import java.util.List;
+import me.shedaniel.clothconfig2.api.AbstractConfigListEntry;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -33,41 +35,6 @@ public class ConfigScreen implements ModMenuApi {
 			);
 
 			general.addEntry(
-				entry.startBooleanToggle(Component.literal("Type answer into chat box"), config.autoFillChatInput)
-					.setDefaultValue(true)
-					.setTooltip(Component.literal(
-						"Also types the solved answer into the chat input box, ready to send. You still have "
-							+ "to press Enter yourself, unless \"Auto-send answer\" below is also enabled."
-					))
-					.setSaveConsumer(value -> config.autoFillChatInput = value)
-					.build()
-			);
-
-			general.addEntry(
-				entry.startBooleanToggle(Component.literal("Auto-send answer (presses Enter for you)"), config.autoSendChatInput)
-					.setDefaultValue(false)
-					.setTooltip(Component.literal(
-						"Sends the solved answer to chat automatically instead of waiting for you to press "
-							+ "Enter. Some servers treat automated chat input as a bannable macro/bot offense, "
-							+ "so only enable this where that's allowed."
-					))
-					.setSaveConsumer(value -> config.autoSendChatInput = value)
-					.build()
-			);
-
-			general.addEntry(
-				entry.startBooleanToggle(Component.literal("Safe mode (randomized delay)"), config.safeModeEnabled)
-					.setDefaultValue(false)
-					.setTooltip(Component.literal(
-						"Waits a random 1-2 second delay (down to the millisecond) before typing the answer "
-							+ "into the chat box, instead of doing it instantly. Only matters if \"Type answer "
-							+ "into chat box\" is also on."
-					))
-					.setSaveConsumer(value -> config.safeModeEnabled = value)
-					.build()
-			);
-
-			general.addEntry(
 				entry.startBooleanToggle(Component.literal("Secure server messages only"), config.secureServerMessagesOnly)
 					.setDefaultValue(true)
 					.setTooltip(Component.literal(
@@ -78,31 +45,60 @@ public class ConfigScreen implements ModMenuApi {
 					.build()
 			);
 
-			general.addEntry(
+			List<AbstractConfigListEntry> puzzleTypeEntries = List.of(
 				entry.startBooleanToggle(Component.literal("Detect timed word challenges"), config.detectTimedWord)
 					.setDefaultValue(true)
 					.setSaveConsumer(value -> config.detectTimedWord = value)
-					.build()
-			);
-
-			general.addEntry(
+					.build(),
 				entry.startBooleanToggle(Component.literal("Detect math challenges"), config.detectMath)
 					.setDefaultValue(true)
 					.setSaveConsumer(value -> config.detectMath = value)
-					.build()
-			);
-
-			general.addEntry(
+					.build(),
 				entry.startBooleanToggle(Component.literal("Detect unscramble challenges"), config.detectUnscramble)
 					.setDefaultValue(true)
 					.setSaveConsumer(value -> config.detectUnscramble = value)
+					.build(),
+				entry.startBooleanToggle(Component.literal("Detect reverse-word challenges"), config.detectReverse)
+					.setDefaultValue(true)
+					.setSaveConsumer(value -> config.detectReverse = value)
 					.build()
 			);
 
 			general.addEntry(
-				entry.startBooleanToggle(Component.literal("Detect reverse-word challenges"), config.detectReverse)
-					.setDefaultValue(true)
-					.setSaveConsumer(value -> config.detectReverse = value)
+				entry.startSubCategory(Component.literal("Puzzle types"), puzzleTypeEntries)
+					.setExpanded(false)
+					.setTooltip(Component.literal("Toggle which challenge types to auto-detect and solve."))
+					.build()
+			);
+
+			general.addEntry(
+				entry.startEnumSelector(Component.literal("Chat answer action"), Config.ChatAction.class, config.chatAction)
+					.setDefaultValue(Config.ChatAction.TYPE_INTO_BOX)
+					.setEnumNameProvider(value -> switch ((Config.ChatAction) value) {
+						case SHOW_ONLY -> Component.literal("Show only");
+						case TYPE_INTO_BOX -> Component.literal("Type into chat box");
+						case AUTO_SEND -> Component.literal("Auto-send");
+					})
+					.setTooltip(Component.literal(
+						"Show only: just posts the answer as a local chat line. Type into chat box: also types "
+							+ "it into your chat input, ready to send — you still press Enter yourself. "
+							+ "Auto-send: sends it straight to the server for you. Some servers treat automated "
+							+ "chat input as a bannable macro/bot offense, so only use auto-send where that's "
+							+ "allowed."
+					))
+					.setSaveConsumer(value -> config.chatAction = value)
+					.build()
+			);
+
+			general.addEntry(
+				entry.startBooleanToggle(Component.literal("Safe mode (randomized delay)"), config.safeModeEnabled)
+					.setDefaultValue(false)
+					.setTooltip(Component.literal(
+						"Waits a random 1-2 second delay (down to the millisecond) before acting on the answer, "
+							+ "instead of doing it instantly. Only matters if \"Chat answer action\" above isn't "
+							+ "set to \"Show only\"."
+					))
+					.setSaveConsumer(value -> config.safeModeEnabled = value)
 					.build()
 			);
 
