@@ -7,17 +7,29 @@ on:
   workflow_dispatch:
 
 jobs:
+  generate-matrix:
+    name: Generate version matrix
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read scripts/versions.tsv
+        id: versions
+        run: |
+          versions=$(tail -n +2 scripts/versions.tsv | cut -f1 | jq -R . | jq -sc .)
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build (MC ${{ matrix.mc_version }})
+    needs: generate-matrix
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - mc_version: "26.2"
-            script: scripts/build-26.2.sh
-          - mc_version: "26.1.2"
-            script: scripts/build-26.1.2.sh
+        mc_version: ${{ fromJson(needs.generate-matrix.outputs.versions) }}
 
     steps:
       - name: Checkout
@@ -34,13 +46,13 @@ jobs:
 
       - name: Build
         run: |
-          chmod +x gradlew "${{ matrix.script }}"
-          "${{ matrix.script }}"
+          chmod +x gradlew scripts/build-version.sh
+          scripts/build-version.sh "${{ matrix.mc_version }}"
 
       - name: Upload jars
         uses: actions/upload-artifact@v4
         with:
-          name: puzzleassist-mc${{ matrix.mc_version }}
+          name: chatminigamesolver-mc${{ matrix.mc_version }}
           path: |
             build/libs/*.jar
           if-no-files-found: error

@@ -10,7 +10,8 @@ boolean legacy = !project.minecraft_version.startsWith('26.')
 apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
 def mcVersionFolder = project.mc_version_folder
-def minecraftDependencyRange = "~${mcVersionFolder}"
+// Pin to the exact game version built, not the (often broader) API-compat bucket it's sourced from.
+def minecraftDependencyRange = project.minecraft_version
 
 version = "${project.mod_version}+mc${project.minecraft_version}"
 group = project.maven_group

@@ -7,8 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class Chat {
-	// Old ChatComponent has no notion of a "client-only" message source, so the mixin that watches for new
-	// messages needs an explicit signal to ignore the answer this itself is about to post.
+	// Signals the message mixin to ignore the answer this itself is about to post (no source metadata to key off).
 	private static boolean postingAnswer = false;
 
 	private Chat() {
