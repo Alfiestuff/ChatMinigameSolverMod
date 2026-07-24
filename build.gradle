@@ -2,11 +2,8 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
-// Minecraft 26.1.x and 26.2 differ in a couple of GUI access points (see
-// versions/26.1 vs versions/26.2 ChatAccess.java); everything else is shared.
-// Switch targets with e.g. `./gradlew build -Pminecraft_version=26.1.2
-// -Pfabric_api_version=0.155.2+26.1.2 -Pcloth_config_version=26.1.154
-// -Pmodmenu_version=18.0.0`, or use the scripts/build-*.sh wrappers.
+// 26.1.x and 26.2 only differ in versions/26.1 vs versions/26.2's Chat.java.
+// Override -Pminecraft_version etc. to target a specific build, or use scripts/build-*.sh.
 def mcVersionFolder = project.minecraft_version.startsWith('26.1') ? '26.1' : '26.2'
 def minecraftDependencyRange = "~${mcVersionFolder}"
 
@@ -49,13 +46,11 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Config screen (real runtime dependency: we build the settings screen with it).
 	implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
 
-	// Mod Menu integration is optional at runtime; only needed to compile against its API.
+	// Only needed at compile time; Mod Menu itself is an optional runtime dependency.
 	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 

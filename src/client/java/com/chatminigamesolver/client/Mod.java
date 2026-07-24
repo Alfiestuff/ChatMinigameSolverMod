@@ -12,6 +12,6 @@ public class Mod implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Delay.register();
-		LOGGER.info("ChatMinigameSolver loaded: click a chat message to copy it into your chat box.");
+		LOGGER.info("ChatMinigameSolver loaded");
 	}
 }

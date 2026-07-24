@@ -3,7 +3,7 @@
 	"id": "chatminigamesolver",
 	"version": "${version}",
 	"name": "ChatMinigameSolver",
-	"description": "Click a chat message to copy the clicked word into your chat input box, and optionally get an assist when chat minigames post timed-word, math, unscramble, or reverse-word challenges.",
+	"description": "Click a chat message to grab a word into your chat box, with optional auto-solving for timed-word, math, unscramble, and reverse-word minigames.",
 	"authors": [
 		"ChatMinigameSolver"
 	],

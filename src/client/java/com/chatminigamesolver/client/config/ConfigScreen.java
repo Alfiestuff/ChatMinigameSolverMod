@@ -27,8 +27,7 @@ public class ConfigScreen implements ModMenuApi {
 				entry.startBooleanToggle(Component.literal("Enable puzzle auto-detect"), config.autoDetectEnabled)
 					.setDefaultValue(true)
 					.setTooltip(Component.literal(
-						"Watches chat for timed-word, math, unscramble, and reverse challenges and shows the "
-							+ "answer as a local chat line."
+						"Watches chat for timed-word, math, unscramble, and reverse challenges and posts the answer locally."
 					))
 					.setSaveConsumer(value -> config.autoDetectEnabled = value)
 					.build()
@@ -38,8 +37,7 @@ public class ConfigScreen implements ModMenuApi {
 				entry.startBooleanToggle(Component.literal("Secure server messages only"), config.secureServerMessagesOnly)
 					.setDefaultValue(true)
 					.setTooltip(Component.literal(
-						"Only react to messages Minecraft marks as coming from the server itself, so another "
-							+ "player can't fake a challenge to trigger a false answer."
+						"Ignore chat messages unless Minecraft marks them as server-sent, so a player can't spoof a challenge."
 					))
 					.setSaveConsumer(value -> config.secureServerMessagesOnly = value)
 					.build()
@@ -80,11 +78,8 @@ public class ConfigScreen implements ModMenuApi {
 						case AUTO_SEND -> Component.literal("Auto-send");
 					})
 					.setTooltip(Component.literal(
-						"Show only: just posts the answer as a local chat line. Type into chat box: also types "
-							+ "it into your chat input, ready to send — you still press Enter yourself. "
-							+ "Auto-send: sends it straight to the server for you. Some servers treat automated "
-							+ "chat input as a bannable macro/bot offense, so only use auto-send where that's "
-							+ "allowed."
+						"Show only posts the answer locally. Type into chat box fills your input but waits for Enter. "
+							+ "Auto-send sends it immediately — some servers ban automated chat, so use with care."
 					))
 					.setSaveConsumer(value -> config.chatAction = value)
 					.build()
@@ -94,9 +89,7 @@ public class ConfigScreen implements ModMenuApi {
 				entry.startBooleanToggle(Component.literal("Safe mode (randomized delay)"), config.safeModeEnabled)
 					.setDefaultValue(false)
 					.setTooltip(Component.literal(
-						"Waits a random 1-2 second delay (down to the millisecond) before acting on the answer, "
-							+ "instead of doing it instantly. Only matters if \"Chat answer action\" above isn't "
-							+ "set to \"Show only\"."
+						"Adds a random 1-2s delay before acting on the answer. No effect when the action above is Show only."
 					))
 					.setSaveConsumer(value -> config.safeModeEnabled = value)
 					.build()
