@@ -9,25 +9,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.Component;
 
 public final class Detector {
 	private Detector() {
 	}
 
-	public static void handle(ChatComponent chat, Component contents, GuiMessageSource source) {
-		if (source == GuiMessageSource.SYSTEM_CLIENT) {
-			return;
-		}
-
+	// Callers must already exclude the mod's own injected answer messages before reaching here.
+	public static void handle(ChatComponent chat, Component contents, boolean serverAuthoritative) {
 		Config config = Config.get();
 		if (!config.autoDetectEnabled) {
 			return;
 		}
 
-		boolean trusted = source == GuiMessageSource.SYSTEM_SERVER
-			|| (source == GuiMessageSource.PLAYER && !config.secureServerMessagesOnly);
+		boolean trusted = serverAuthoritative || !config.secureServerMessagesOnly;
 		if (!trusted) {
 			return;
 		}
@@ -58,7 +53,8 @@ public final class Detector {
 		}
 
 		if (answer != null) {
-			chat.addClientSystemMessage(
+			Chat.postAnswer(
+				chat,
 				Component.literal("[ChatMinigameSolver] " + kind + " answer: ")
 					.withStyle(ChatFormatting.AQUA)
 					.append(Component.literal(answer).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
@@ -89,7 +85,7 @@ public final class Detector {
 
 		Screen current = Chat.getScreen(minecraft);
 		if (current == null || current instanceof ChatScreen) {
-			Chat.setScreen(minecraft, new ChatScreen(answer, false));
+			Chat.setScreen(minecraft, Chat.newChatScreen(answer));
 		}
 	}
 }

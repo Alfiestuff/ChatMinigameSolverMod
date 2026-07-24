@@ -1,10 +1,15 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${legacy_loom_version}" apply false
 }
 
-// 26.1.x and 26.2 only differ in versions/26.1 vs versions/26.2's Chat.java.
+// Minecraft 26.1 dropped obfuscation entirely, which split Loom into two plugins:
+// fabric-loom-remap (obfuscated, everything up to 1.21.11) and fabric-loom (26.1+, no remapping).
 // Override -Pminecraft_version etc. to target a specific build, or use scripts/build-*.sh.
-def mcVersionFolder = project.minecraft_version.startsWith('26.1') ? '26.1' : '26.2'
+boolean legacy = !project.minecraft_version.startsWith('26.')
+apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+def mcVersionFolder = project.mc_version_folder
 def minecraftDependencyRange = "~${mcVersionFolder}"
 
 version = "${project.mod_version}+mc${project.minecraft_version}"
@@ -41,38 +46,54 @@ sourceSets {
 	}
 }
 
+// The legacy plugin remaps mods at compile time, so mod dependencies use its mod* configurations;
+// the modern plugin consumes/ships everything pre-remapped, so plain configurations apply.
+def modImplementation = legacy ? 'modImplementation' : 'implementation'
+def modCompileOnly = legacy ? 'modCompileOnly' : 'compileOnly'
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+	if (legacy) {
+		mappings loom.officialMojangMappings()
+	}
+	add(modImplementation, "net.fabricmc:fabric-loader:${project.loader_version}")
+	add(modImplementation, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
+	add(modImplementation, "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}")
 
 	// Only needed at compile time; Mod Menu itself is an optional runtime dependency.
-	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	add(modCompileOnly, "com.terraformersmc:modmenu:${project.modmenu_version}")
 }
 
 processResources {
 	def modVersion = project.version
 	inputs.property "version", modVersion
 	inputs.property "minecraft_dependency", minecraftDependencyRange
+	inputs.property "java_dependency", project.java_release
 
 	filesMatching("fabric.mod.json") {
-		expand "version": modVersion, "minecraft_dependency": minecraftDependencyRange
+		expand "version": modVersion, "minecraft_dependency": minecraftDependencyRange, "java_dependency": project.java_release
+	}
+}
+
+tasks.named('processClientResources') {
+	inputs.property "java_dependency", project.java_release
+
+	filesMatching("*.mixins.json") {
+		expand "java_dependency": project.java_release
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = Integer.parseInt(project.java_release)
 }
 
 java {
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	def javaVersion = JavaVersion.toVersion(project.java_release)
+	sourceCompatibility = javaVersion
+	targetCompatibility = javaVersion
 }
 
 jar {

@@ -18,6 +18,9 @@ public class ChatComponentMessageMixin {
 	private void chatminigamesolver$onAddMessage(
 		Component contents, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, CallbackInfo ci
 	) {
-		Detector.handle((ChatComponent) (Object) this, contents, source);
+		if (source == GuiMessageSource.SYSTEM_CLIENT) {
+			return;
+		}
+		Detector.handle((ChatComponent) (Object) this, contents, source == GuiMessageSource.SYSTEM_SERVER);
 	}
 }
